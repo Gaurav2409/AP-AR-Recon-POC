@@ -1,0 +1,26 @@
+> Task :clean
+> Task :checkKotlinGradlePluginConfigurationErrors
+> Task :processResources NO-SOURCE
+> Task :processTestResources NO-SOURCE
+
+> Task :compileKotlin FAILED
+e: file:///Users/I321170/Documents/AP-AR-Recon-POC/src/main/kotlin/com/fyorin/sapconnector/core/connection/DefaultB1Client.kt:54:38 Null can not be a value of a non-null type String
+e: file:///Users/I321170/Documents/AP-AR-Recon-POC/src/main/kotlin/com/fyorin/sapconnector/core/connection/LocalSessionPool.kt:19:38 Unresolved reference: getConfig
+e: file:///Users/I321170/Documents/AP-AR-Recon-POC/src/main/kotlin/com/fyorin/sapconnector/event/model/EventModels.kt:59:26 Expecting comma or ')'
+e: file:///Users/I321170/Documents/AP-AR-Recon-POC/src/main/kotlin/com/fyorin/sapconnector/event/model/EventModels.kt:60:1 Expecting a top level declaration
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+3 actionable tasks: 3 executed

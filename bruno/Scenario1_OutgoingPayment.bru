@@ -1,0 +1,18 @@
+meta {
+  name: Fyorin SAP Connector
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/test/scenarios/1/outgoing-payment
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "docEntry": 1,
+    "companyDb": "SBODemo_EU"
+  }
+}
