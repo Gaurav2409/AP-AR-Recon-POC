@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "AP-AR-Recon-POC",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
