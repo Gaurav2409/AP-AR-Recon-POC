@@ -73,19 +73,14 @@ class DefaultB1Client(
         return results
     }
 
-    override fun post(
-            companyDB: String,
-            resourcePath: String,
-            payload: Map<String, Any>
-    ): Map<String, Any> {
+    override fun post(companyDB: String, resourcePath: String, payload: Any): Map<String, Any> {
         val session = sessionPool.acquireSession(companyDB)
         rateLimiter.acquirePermit(priority = 1) // High priority for POSTs
 
         try {
-            // V3.0 Add Prefer header
+            // Standard POST
             val headers =
                     HttpHeaders().apply {
-                        add("Prefer", "return-no-content")
                         add(
                                 HttpHeaders.COOKIE,
                                 "B1SESSION=${session.b1SessionId}; ROUTEID=${session.routeId}"
@@ -101,7 +96,39 @@ class DefaultB1Client(
         }
     }
 
-    override fun patch(companyDB: String, resourcePath: String, payload: Map<String, Any>) {
+    override fun postPreferNoContent(
+            companyDB: String,
+            resourcePath: String,
+            payload: Any
+    ): Boolean {
+        val session = sessionPool.acquireSession(companyDB)
+        rateLimiter.acquirePermit(priority = 1)
+
+        try {
+            // V3.0 Add Prefer header
+            val headers =
+                    HttpHeaders().apply {
+                        add("Prefer", "return-no-content")
+                        add(
+                                HttpHeaders.COOKIE,
+                                "B1SESSION=${session.b1SessionId}; ROUTEID=${session.routeId}"
+                        )
+                        contentType = MediaType.APPLICATION_JSON
+                    }
+
+            val entity = HttpEntity(payload, headers)
+            val fullUrl =
+                    if (resourcePath.startsWith("http")) resourcePath else "$baseUrl$resourcePath"
+
+            val response = restTemplate.exchange(fullUrl, HttpMethod.POST, entity, Void::class.java)
+            return response.statusCode == HttpStatus.NO_CONTENT
+        } finally {
+            rateLimiter.releasePermit()
+            sessionPool.releaseSession(session)
+        }
+    }
+
+    override fun patch(companyDB: String, resourcePath: String, payload: Any) {
         val session = sessionPool.acquireSession(companyDB)
         rateLimiter.acquirePermit(priority = 1)
 
@@ -159,11 +186,7 @@ class DefaultB1Client(
         @Suppress("UNCHECKED_CAST") return response.body as? Map<String, Any> ?: emptyMap()
     }
 
-    private fun executeHttpPost(
-            url: String,
-            payload: Map<String, Any>,
-            headers: HttpHeaders
-    ): Map<String, Any> {
+    private fun executeHttpPost(url: String, payload: Any, headers: HttpHeaders): Map<String, Any> {
         val entity = HttpEntity(payload, headers)
         val fullUrl = if (url.startsWith("http")) url else "$baseUrl$url"
 
@@ -180,7 +203,7 @@ class DefaultB1Client(
         )
     }
 
-    private fun executeHttpPatch(url: String, payload: Map<String, Any>, headers: HttpHeaders) {
+    private fun executeHttpPatch(url: String, payload: Any, headers: HttpHeaders) {
         val entity = HttpEntity(payload, headers)
         val fullUrl = if (url.startsWith("http")) url else "$baseUrl$url"
         restTemplate.exchange(fullUrl, HttpMethod.PATCH, entity, Void::class.java)

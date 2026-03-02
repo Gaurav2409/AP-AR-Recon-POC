@@ -20,6 +20,11 @@ class MockCompanyRegistry : CompanyRegistry {
         return getConfigForDb("SBODemo_EU")
     }
 
+    override fun getAllCompanies(): List<CompanyConfig> {
+        val mockConfig = getConfigForDb("SBODemo_EU")
+        return if (mockConfig != null) listOf(mockConfig) else emptyList()
+    }
+
     override fun getMappedGlAccount(companyDb: String, fyorinAccountId: String): String? {
         return "mock-gl-account"
     }
